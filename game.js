@@ -156,6 +156,7 @@ function clearLines() {
     }
     updateHUD();
   }
+  return cleared;
 }
 
 // Destruye el área de 3×3 centrada en (cx, cy)
@@ -197,12 +198,14 @@ function softDrop() {
 }
 
 function lockPiece() {
+  let cleared = 0;
   if (current.type === BOMB) {
     explode(current.x, current.y); // la bomba no se fija en el tablero
   } else {
     merge();
-    clearLines();
+    cleared = clearLines();
   }
+  Records.onLock(cleared);
   spawn();
 }
 
@@ -315,6 +318,7 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  Records.onGameOver(score, lines);
 }
 
 function togglePause() {
@@ -357,6 +361,7 @@ function init() {
   level = 1;
   bombProgress = 0;
   bombPending = false;
+  Records.onNewGame();
   paused = false;
   gameOver = false;
   dropInterval = 1000;
@@ -371,6 +376,8 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  // sin partida (pantalla de inicio) o escribiendo en un campo de texto
+  if (!current || e.target.tagName === 'INPUT') return;
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -426,4 +433,4 @@ let savedTheme = 'dark';
 try { savedTheme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
 applyTheme(savedTheme);
 
-init();
+Records.showStart(); // la partida empieza al pulsar "Jugar"
