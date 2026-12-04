@@ -53,7 +53,7 @@ function showView(view) {
 }
 
 function openPauseMenu() {
-  if (menuOpen || gameOver) return;
+  if (menuOpen || gameOver || !current) return; // !current: pantalla de inicio
   setPaused(true);
   menuOpen = true;
   startLevelSelect.value = String(getStartLevel());
@@ -101,7 +101,7 @@ window.addEventListener('keydown', e => {
       if (e.repeat) { e.stopPropagation(); e.preventDefault(); return; }
       suppressRepeat = false;
     }
-    if (isPauseKey && !gameOver) {
+    if (isPauseKey && !gameOver && current) {
       e.stopPropagation();
       e.preventDefault();
       if (!e.repeat) openPauseMenu();

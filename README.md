@@ -43,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Menú de pausa** (`P` o `Esc`): reanudar, reiniciar sin recargar, ver controles y elegir el **nivel inicial** (1–10, se guarda y se aplica en la próxima partida). Mientras está abierto, las teclas del juego quedan bloqueadas.
 - **Game Over** con opción de reinicio.
+- **Tabla de récords local** (`records.js`, clave `tetris-records` en `localStorage`): top 5 con nombre, líneas y mejor combo, más el mejor combo y las líneas máximas de siempre. Se muestra en la pantalla de inicio (pulsa **Jugar** o `Enter`) y en el Game Over, donde puedes escribir tu nombre si entras en el top; incluye botón para resetear.
 
 ---
 
@@ -163,6 +164,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── style.css       # Estilos del juego (dark theme)
 ├── skins.js        # Skins visuales: paletas y función de dibujo de bloques
 ├── game.js         # Toda la lógica del Tetris
+├── records.js      # Tabla de récords local y combos
 └── README.md
 ```
 
