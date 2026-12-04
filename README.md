@@ -99,6 +99,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
 - Un interruptor de tema claro/oscuro (arranca en oscuro; la preferencia se guarda en `localStorage`).
+- Un selector de **skin** (Retro, Neon, Pastel, Pixel art) que cambia la apariencia al instante; la preferencia se guarda en `localStorage`.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
 
 ### 2. `style.css`
@@ -159,7 +160,8 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── skins.js        # Skins visuales: paletas y función de dibujo de bloques
+├── game.js         # Toda la lógica del Tetris
 └── README.md
 ```
 
@@ -177,6 +179,17 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLORS`       | Paleta de colores por tipo de pieza      | 7 colores             |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+
+### Skins
+
+Cada skin de `skins.js` define su función `drawBlock` y, opcionalmente, paletas propias por tema (`dark` / `light`):
+
+- **Retro** — bloques cuadrados con colores planos (estilo original).
+- **Neon** — fondo negro forzado y brillo con `shadowBlur`.
+- **Pastel** — colores suaves y esquinas redondeadas (`arcTo`).
+- **Pixel art** — textura de 7×7 "píxeles" con bisel y trama sobre cada bloque.
+
+Para añadir una nueva basta con registrarla en `SKINS` y añadir su `<option>` en `index.html`.
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 
