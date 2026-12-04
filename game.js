@@ -230,13 +230,9 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = theme.colors[colorIndex];
+  const look = skinLook(); // skins.js: colores del skin + tema activos
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = theme.highlight;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  skin.drawBlock(context, x * size, y * size, size, look.colors[colorIndex], look, colorIndex);
   if (colorIndex === BOMB) drawBombIcon(context, x, y, size);
   context.globalAlpha = 1;
 }
@@ -262,7 +258,7 @@ function drawBombIcon(context, x, y, size) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = theme.grid;
+  ctx.strokeStyle = skinLook().grid;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -295,7 +291,7 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, theme.ghostAlpha);
+        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, skinLook().ghostAlpha);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
