@@ -11,6 +11,10 @@
       if (localStorage.getItem('theme') === 'light') {
         document.documentElement.dataset.theme = 'light';
       }
+      // Skin guardada (Neon necesita fondo negro en el canvas desde el inicio)
+      if (['retro', 'neon', 'pastel', 'pixel'].indexOf(localStorage.getItem('skin')) !== -1) {
+        document.documentElement.dataset.skin = localStorage.getItem('skin');
+      }
     } catch (e) {}
   </script>
 </head>
@@ -21,6 +25,12 @@
       <span id="theme-icon" aria-hidden="true">☀</span>
       <span id="theme-text">Claro</span>
     </button>
+    <select id="skin-select" class="skin-select" tabindex="-1" aria-label="Skin">
+      <option value="retro">Retro</option>
+      <option value="neon">Neon</option>
+      <option value="pastel">Pastel</option>
+      <option value="pixel">Pixel art</option>
+    </select>
     <h1 class="game-title">TETRIS</h1>
 
     <div class="game-container">
@@ -72,6 +82,7 @@
     </div>
   </div>
 
+  <script src="skins.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
