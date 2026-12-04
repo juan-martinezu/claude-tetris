@@ -78,6 +78,7 @@ const restartBtn = document.getElementById('restart-btn');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let bombProgress, bombPending;
+let startLevel = 1; // nivel con el que empezó la partida actual (lo elige el menú de pausa)
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -147,8 +148,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = startLevel + Math.floor(lines / 10);
+    dropInterval = speedForLevel(level);
     bombProgress += cleared;
     if (bombProgress >= BOMB_EVERY) {
       bombProgress -= BOMB_EVERY;
@@ -219,6 +220,10 @@ function spawn() {
   drawNext();
 }
 
+function speedForLevel(lvl) {
+  return Math.max(100, 1000 - (lvl - 1) * 90);
+}
+
 function updateHUD() {
   scoreEl.textContent = score.toLocaleString();
   linesEl.textContent = lines;
@@ -228,13 +233,9 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = theme.colors[colorIndex];
+  const look = skinLook(); // skins.js: colores del skin + tema activos
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = theme.highlight;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  skin.drawBlock(context, x * size, y * size, size, look.colors[colorIndex], look, colorIndex);
   if (colorIndex === BOMB) drawBombIcon(context, x, y, size);
   context.globalAlpha = 1;
 }
@@ -260,7 +261,7 @@ function drawBombIcon(context, x, y, size) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = theme.grid;
+  ctx.strokeStyle = skinLook().grid;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -293,7 +294,7 @@ function draw() {
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, theme.ghostAlpha);
+        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, skinLook().ghostAlpha);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
@@ -321,17 +322,16 @@ function endGame() {
   Records.onGameOver(score, lines);
 }
 
-function togglePause() {
-  if (gameOver) return;
-  paused = !paused;
+// El menú de pausa (pause.js) muestra/oculta su propio overlay y llama aquí
+function setPaused(value) {
+  if (gameOver || paused === value) return;
+  paused = value;
+  cancelAnimationFrame(animId);
   if (!paused) {
+    // reiniciar el reloj para que la pieza no caiga de golpe al volver
+    // (dropAccum se conserva: pausar no debe "congelar" la gravedad)
     lastTime = performance.now();
-    loop(lastTime);
-  } else {
-    cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    animId = requestAnimationFrame(loop);
   }
 }
 
@@ -358,13 +358,14 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  startLevel = typeof getStartLevel === 'function' ? getStartLevel() : 1;
+  level = startLevel;
   bombProgress = 0;
   bombPending = false;
   Records.onNewGame();
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = speedForLevel(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
@@ -378,7 +379,7 @@ function init() {
 document.addEventListener('keydown', e => {
   // sin partida (pantalla de inicio) o escribiendo en un campo de texto
   if (!current || e.target.tagName === 'INPUT') return;
-  if (e.code === 'KeyP') { togglePause(); return; }
+  // P / Escape los gestiona pause.js (que también bloquea las teclas en pausa)
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -402,7 +403,10 @@ document.addEventListener('keydown', e => {
   updateHUD();
 });
 
-restartBtn.addEventListener('click', init);
+restartBtn.addEventListener('click', () => {
+  init();
+  restartBtn.blur(); // evita que Enter/Espacio reinicien de nuevo
+});
 
 const themeToggle = document.getElementById('theme-toggle');
 const themeIcon = document.getElementById('theme-icon');
